@@ -4,19 +4,36 @@
    ========================================================= */
 
 /* THEME TOKENS */
+
 :root {
+  /* Brand */
   --main: #0F5C63;
-  --main-hi: #7fb8bc;
+  --main-hi: #7FB8BC;
+
+  /* Accent */
   --accent: #C65D7B;
-  --accent-hover: #b5516e;
-  --bg: #0b1819;
+--accent-premium: #B03257;
+--accent-hover: #962546;
+--accent-light: #321923;
+--premium: #6B0000;
+
+  /* Dark surfaces */
+  --bg: #0B1819;
   --panel: #112628;
   --panel2: #163034;
-  --line: #21403f;
-  --text: #e8eeee;
-  --muted: #93a9aa;
+
+  /* Borders */
+  --line: #21403F;
+
+  /* Typography */
+  --text: #E8EEEE;
+  --muted: #93A9AA;
+
+  /* Fonts */
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* UI */
   --radius: 14px;
   --transition: .25s ease;
 }
@@ -153,6 +170,12 @@ h2 {
 
 .btn-accent {
   background: var(--accent);
+  color: #fff;
+  box-shadow: 0 12px 30px -12px var(--accent);
+}
+
+.btn-accent-premium {
+  background: var(--accent-premium);
   color: #fff;
   box-shadow: 0 12px 30px -12px var(--accent);
 }

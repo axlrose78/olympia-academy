@@ -188,7 +188,7 @@ header.is-compact .header-register {
       row 1: brand | login + register
       row 2: nav links
    ========================================================= */
-@media (max-width: 1260px) {
+@media (max-width: 1000px) {
   header,
   header.is-compact {
     display: grid;

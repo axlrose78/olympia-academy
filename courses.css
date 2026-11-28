@@ -15,7 +15,7 @@
 }
 
 .hero h1 em {
-  color: var(--accent);
+  color: var(--accent-premium);
   font-style: italic;
   font-weight: 500;
 }
@@ -84,7 +84,7 @@
   margin-bottom: 20px;
   border-radius: 14px;
   background: var(--panel2);
-  color: var(--accent);
+  color: var(--accent-premium);
   font-size: 24px;
 }
 
@@ -131,7 +131,7 @@
 .quote-band .mark {
   display: block;
   height: 50px;
-  color: var(--accent);
+  color: var(--accent-premium);
   font: 700 110px/0.6 var(--serif);
 }
 
