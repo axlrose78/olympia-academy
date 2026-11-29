@@ -436,14 +436,30 @@
     const rail = document.getElementById("testimonyRail");
     if (!rail) return;
 
+    const initials = (name) =>
+      String(name).trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+    const icon =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+
+    const avatar = (item) => {
+      if (item.photo) {
+        return `<img class="t-avatar" loading="lazy" src="${escapeHTML(item.photo)}" alt="" onerror="this.outerHTML='<span class=&quot;t-avatar&quot;>${item.name ? escapeHTML(initials(item.name)) : ""}</span>'">`;
+      }
+      return `<span class="t-avatar" aria-hidden="true">${item.name ? escapeHTML(initials(item.name)) : icon}</span>`;
+    };
+
     rail.innerHTML = testimonials
       .map(
         (item) => `
       <article class="card">
-        <p class="quote">"${escapeHTML(item.quote)}"</p>
-        <p>${escapeHTML(item.byline)}</p>
-      </article>
-    `
+        ${avatar(item)}
+        <p class="quote">\u201C${escapeHTML(item.quote)}\u201D</p>
+        <div class="t-meta">
+          ${item.name ? `<b>${escapeHTML(item.name)}</b>` : ""}
+          <span>${escapeHTML(item.byline)}</span>
+        </div>
+      </article>`
       )
       .join("");
   }
