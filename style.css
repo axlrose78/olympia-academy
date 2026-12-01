@@ -261,7 +261,7 @@ html {
    3. ABOUT & TARGET EXAMS
    ========================================================= */
 #about.panel {
-  padding: 0 0 16px;
+  padding: 0 0 8px;
 }
 
 .cols {
@@ -335,7 +335,7 @@ html {
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 6px 4px 58px;
+  padding: 6px 4px 44px;
   overscroll-behavior-x: contain;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
@@ -949,7 +949,7 @@ html {
   }
 
   #about.panel {
-    padding-bottom: 16px;
+    padding-bottom: 8px;
   }
 
   .win-row {
@@ -1000,7 +1000,7 @@ html {
   }
 
   #about.panel {
-    padding-bottom: 16px;
+    padding-bottom: 8px;
   }
 
   /* Hero */
@@ -1078,7 +1078,7 @@ html {
   }
 
   .testimony-rail {
-    padding: 6px 4px 50px;
+    padding: 6px 4px 38px;
   }
 
   .testimony-rail .card {

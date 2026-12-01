@@ -26,7 +26,7 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 60px;
-  height: 144px;
+  height: 140px;
   padding: 0 clamp(24px, 6vw, 124px);
   border-bottom: 1px solid var(--line);
   background: linear-gradient(var(--bg), rgba(11, 24, 25, .82));
@@ -281,7 +281,7 @@ header.is-compact .header-register {
 
   /* ----- top of page (larger) ----- */
   header .brand {
-    gap: clamp(10px, 1.6vw + 4px, 18px);
+    gap: clamp(10px, 2vw + 4px, 18px);
   }
 
   header .brand-logo {
@@ -290,7 +290,7 @@ header.is-compact .header-register {
   }
 
   header .brand-name {
-    font-size: clamp(15px, 2.8vw + 5.5px, 30px);
+    font-size: clamp(15px, 2.9vw + 5.5px, 30px);
     letter-spacing: .05em;
   }
 
@@ -358,7 +358,7 @@ header.is-compact .header-register {
 
   header .brand-name,
   header.is-compact .brand-name {
-    font-size: clamp(11px, 5vw, 15px);
+    font-size: clamp(1px, 6vw, 18px);
     letter-spacing: .02em;
   }
 

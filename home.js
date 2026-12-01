@@ -19,35 +19,90 @@
       document.body.appendChild(script);
     });
   }
+
+  function alignCurrentHash() {
+    const hash = location.hash;
+    const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) return;
+
+    const align = () => {
+      if (location.hash === hash) {
+        const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+        target.scrollIntoView({ block: "start", behavior });
+      }
+    };
+    const alignAfterHeaderTransition = () => {
+      const header = document.querySelector("header");
+      const heightTransition = header?.getAnimations?.().find(
+        (animation) => animation.transitionProperty === "height"
+      );
+
+      if (heightTransition) {
+        const alignOnNextFrame = () => requestAnimationFrame(align);
+        void heightTransition.finished.then(alignOnNextFrame, alignOnNextFrame);
+      }
+    };
+
+    requestAnimationFrame(() => {
+      align();
+      requestAnimationFrame(alignAfterHeaderTransition);
+    });
+  }
+
   try {
     await loadSharedPartials();
-    if (location.hash) {
-      requestAnimationFrame(() => {
-        const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-        target?.scrollIntoView({ block: "start", behavior: "instant" });
-      });
-    }
+    window.addEventListener("hashchange", alignCurrentHash);
+    alignCurrentHash();
   } catch (error) { console.error("Page setup failed:", error); }
   // 1. Highlight active nav link based on visible section
   const navLinks = [...document.querySelectorAll('header .links a[href*="#"]')];
-  const sections = navLinks
-    .map((link) => document.querySelector(new URL(link.href).hash))
+  const sectionLinks = navLinks.map((link) => ({
+    link,
+    target: new URL(link.href, location.href)
+  })).filter(({ target }) => target.pathname === location.pathname && target.hash);
+  const sections = sectionLinks
+    .map(({ target }) => document.getElementById(decodeURIComponent(target.hash.slice(1))))
     .filter(Boolean);
+  const homeSection = document.getElementById("home");
 
-  if (sections.length && "IntersectionObserver" in window) {
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const id = `#${entry.target.id}`;
-          navLinks.forEach((link) => {
-            link.classList.toggle("on", link.getAttribute("href") === id);
-          });
-        });
-      },
-      { rootMargin: "-35% 0px -50% 0px" }
-    );
-    sections.forEach((section) => navObserver.observe(section));
+  function markActiveSection(id) {
+    sectionLinks.forEach(({ link, target }) => {
+      const isActive = target.hash === `#${id}`;
+      link.classList.toggle("on", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  if (sections.length) {
+    let updateScheduled = false;
+    const updateActiveSection = () => {
+      updateScheduled = false;
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const activationLine = headerBottom + 24;
+      const currentSection = [homeSection, ...sections].find((section) => {
+        if (!section) return false;
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= activationLine && bounds.bottom > activationLine;
+      });
+      markActiveSection(currentSection?.id);
+    };
+    const scheduleActiveSectionUpdate = () => {
+      if (updateScheduled) return;
+      updateScheduled = true;
+      requestAnimationFrame(updateActiveSection);
+    };
+
+    window.addEventListener("scroll", scheduleActiveSectionUpdate, { passive: true });
+    window.addEventListener("resize", scheduleActiveSectionUpdate, { passive: true });
+    const header = document.querySelector("header");
+    if (header && "ResizeObserver" in window) {
+      new ResizeObserver(scheduleActiveSectionUpdate).observe(header);
+    }
+    scheduleActiveSectionUpdate();
   }
 
   // 2. Helpers
@@ -97,6 +152,8 @@
         track.innerHTML =
           '<div class="category-page"><div class="category-empty">Results could not be loaded. Please open this site via a web server.</div></div>';
       }
+    } finally {
+      alignCurrentHash();
     }
   }
 

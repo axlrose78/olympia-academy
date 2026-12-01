@@ -40,19 +40,25 @@
     }
   });
 
-  // 2. Compact header on scroll
+  // 2. Compact header on desktop only
   const header = document.querySelector("header");
   if (header) {
     const syncHeaderOffset = () => {
-      const height = Math.ceil(header.getBoundingClientRect().height);
+      // On desktop the header shrinks to its compact height as soon as the
+      // page scrolls, so anchor jumps from the top must use that final height,
+      // not the tall top-of-page one (which left a gap above #results).
+      const COMPACT_HEADER_HEIGHT = 68;
+      const height = window.innerWidth > 1260
+        ? COMPACT_HEADER_HEIGHT
+        : Math.ceil(header.getBoundingClientRect().height);
       document.documentElement.style.setProperty("--header-offset", `${height}px`);
     };
     const updateHeader = () => {
-      header.classList.toggle("is-compact", window.scrollY > 40);
+      header.classList.toggle("is-compact", window.innerWidth > 1260 && window.scrollY > 40);
       syncHeaderOffset();
     };
     window.addEventListener("scroll", updateHeader, { passive: true });
-    window.addEventListener("resize", syncHeaderOffset, { passive: true });
+    window.addEventListener("resize", updateHeader, { passive: true });
     if ("ResizeObserver" in window) {
       new ResizeObserver(syncHeaderOffset).observe(header);
     }
