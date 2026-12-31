@@ -2,17 +2,16 @@
    OLYMPIA ACADEMY — SHARED HEADER
    ---------------------------------------------------------
    1. Variables
-   2. Desktop header (above 1260px)
-   3. Two-row layout          (1260px and below)
-   4. Fluid sizing            (421px – 1260px)
-   5. Phones                  (420px and below)
-   6. Very small phones       (340px and below)
-   7. Reduced motion
+   2. Desktop header      (above 1260px)
+   3. Two-row layout      (1260px and below) – fluid sizing
+   4. Phones              (420px and below)
+   5. Reduced motion
    ========================================================= */
 
 /* 1. VARIABLES */
 :root {
   --header-offset: 144px;
+  --ease: cubic-bezier(.2, .75, .25, 1);
 }
 
 /* 2. DESKTOP HEADER */
@@ -31,7 +30,7 @@ header {
   border-bottom: 1px solid var(--line);
   background: linear-gradient(var(--bg), rgba(11, 24, 25, .82));
   backdrop-filter: blur(8px);
-  transition: height .4s cubic-bezier(.2, .75, .25, 1), padding .4s cubic-bezier(.2, .75, .25, 1), background .3s ease, box-shadow .3s ease;
+  transition: height .4s var(--ease), padding .4s var(--ease), background .3s ease, box-shadow .3s ease;
 }
 
 header.is-compact {
@@ -47,7 +46,7 @@ header.is-compact {
   align-items: center;
   gap: 23px;
   text-decoration: none;
-  transition: gap .4s cubic-bezier(.2, .75, .25, 1);
+  transition: gap .4s var(--ease);
 }
 
 header.is-compact .brand {
@@ -55,9 +54,11 @@ header.is-compact .brand {
 }
 
 .brand-logo {
+  flex: none;
   width: 72px;
   height: 96px;
-  transition: width .4s cubic-bezier(.2, .75, .25, 1), height .4s cubic-bezier(.2, .75, .25, 1);
+  object-fit: contain;
+  transition: width .4s var(--ease), height .4s var(--ease);
 }
 
 header.is-compact .brand-logo {
@@ -74,7 +75,7 @@ header.is-compact .brand-logo {
   font-weight: 700;
   letter-spacing: .08em;
   line-height: 1.15;
-  transition: font-size .4s cubic-bezier(.2, .75, .25, 1), letter-spacing .4s ease;
+  transition: font-size .4s var(--ease), letter-spacing .4s ease;
 }
 
 header.is-compact .brand-name {
@@ -82,10 +83,11 @@ header.is-compact .brand-name {
   letter-spacing: .05em;
 }
 
+/* Stacked (top of page) and inline (compact) versions share one grid cell */
 .brand-stacked,
 .brand-inline {
   grid-area: 1 / 1;
-  transition: opacity .3s ease, transform .4s cubic-bezier(.2, .75, .25, 1);
+  transition: opacity .3s ease, transform .4s var(--ease);
 }
 
 .brand-stacked {
@@ -187,40 +189,67 @@ header.is-compact .header-register {
    3. TWO-ROW LAYOUT (1260px and below)
       row 1: brand | login + register
       row 2: nav links
+
+      Everything scales fluidly with screen width.
+      The brand name is sized from the space actually left
+      between the logo and the buttons (container query), so
+      it always fits on one line and never touches or hides
+      behind the buttons.
    ========================================================= */
-@media (max-width: 1000px) {
+@media (max-width: 1260px) {
+  :root {
+    --logo-w: clamp(22px, 4.2vw + 8px, 52px);
+    --header-offset: calc(var(--logo-w) * 1.15 + 71px);   /* keeps page content clear of the header */
+  }
+
+  header.is-compact {
+    --logo-w: clamp(20px, 2vw + 14px, 32px);
+  }
+
   header,
   header.is-compact {
+    --name-max: 30px;           /* largest name size (top of page) */
+    --name-chars: 11.5;         /* approx. width of the name in "em" – raise if the text ever overflows */
+
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "brand actions"
       "links links";
     align-items: center;
-    column-gap: 8px;
+    column-gap: clamp(6px, 1.2vw + 3px, 16px);
     row-gap: 10px;
     height: auto;
-    padding: 10px 16px 8px;
+    padding: 10px clamp(10px, 2vw + 6px, 16px) 8px;
     background: rgba(11, 24, 25, .96);
     box-shadow: none;
+  }
+
+  header.is-compact {
+    --name-max: 22px;
   }
 
   /* Brand */
   header .brand,
   header.is-compact .brand {
     grid-area: brand;
+    gap: clamp(6px, 1.6vw + 3px, 18px);
     min-width: 0;
   }
 
   header .brand-logo,
   header.is-compact .brand-logo {
-    flex: 0 0 auto;
-    object-fit: contain;
+    width: var(--logo-w);
+    height: calc(var(--logo-w) * 1.15);
   }
 
+  /* The name takes whatever width is left and acts as the size container */
   header .brand-name,
   header.is-compact .brand-name {
+    flex: 1 1 0;
     min-width: 0;
+    container-type: inline-size;
+    letter-spacing: .04em;
   }
 
   header .brand-stacked,
@@ -230,16 +259,37 @@ header.is-compact .header-register {
 
   header .brand-inline,
   header.is-compact .brand-inline {
-    gap: max(.4em, 5px);            /* space around the · scales with the text */
+    gap: max(.4em, 5px);                                   /* space around the · scales with the text */
     opacity: 1;
     transform: none;
     pointer-events: auto;
+
+    /* fallback for browsers without container queries */
+    font-size: clamp(11px, 4.5vw, var(--name-max));
+    /* fit the text to the space available */
+    font-size: min(var(--name-max), calc(100cqw / var(--name-chars)));
   }
 
-  /* Buttons */
+  /* Buttons – never shrink, the name adapts instead */
   header .header-actions {
     grid-area: actions;
     justify-self: end;
+    flex: none;
+    gap: clamp(4px, .8vw + 2px, 10px);
+  }
+
+  header #loginBtn,
+  header .header-register {
+    min-height: clamp(30px, 2vw + 24px, 46px);
+    padding: .7em clamp(10px, 3.4vw - 1px, 28px);
+    font-size: clamp(10.5px, .9vw + 8.2px, 15px);
+  }
+
+  header.is-compact #loginBtn,
+  header.is-compact .header-register {
+    min-height: clamp(30px, 1.2vw + 25px, 40px);
+    padding: .65em clamp(10px, 2.8vw - 1px, 22px);
+    font-size: clamp(10.5px, .6vw + 9px, 13.5px);
   }
 
   /* Links row */
@@ -251,7 +301,7 @@ header.is-compact .header-register {
     width: 100%;
     padding-top: 6px;
     border-top: 1px solid rgba(127, 184, 188, .12);
-    font-size: 13px;
+    font-size: clamp(12px, 1.2vw + 8px, 14px);
   }
 
   header .links a {
@@ -261,171 +311,76 @@ header.is-compact .header-register {
     padding: 6px 4px;
   }
 }
-
-/* =========================================================
-   4. FLUID SIZING (421px – 1260px)
-      Brand, buttons and gaps all scale with screen width,
-      larger at the top of the page, smaller once scrolled.
-   ========================================================= */
-@media (min-width: 421px) and (max-width: 1260px) {
-  :root {
-    --logo-w: clamp(32px, 5vw + 12px, 52px);               /* logo, top of page */
-    --logo-w-c: clamp(24px, 2.2vw + 14px, 32px);           /* logo, compact */
-    --header-offset: calc(var(--logo-w) * 1.15 + 71px);    /* keeps page content clear of the header */
-  }
-
-  header,
-  header.is-compact {
-    column-gap: clamp(8px, 1.2vw + 3px, 16px);             /* brand <-> buttons */
-  }
-
-  /* ----- top of page (larger) ----- */
-  header .brand {
-    gap: clamp(10px, 2vw + 4px, 18px);
-  }
-
-  header .brand-logo {
-    width: var(--logo-w);
-    height: calc(var(--logo-w) * 1.15);
-  }
-
-  header .brand-name {
-    font-size: clamp(15px, 2.9vw + 5.5px, 30px);
-    letter-spacing: .05em;
-  }
-
-  header .header-actions {
-    gap: clamp(6px, .8vw + 3px, 10px);                     /* login <-> register */
-  }
-
   header #loginBtn,
   header .header-register {
-    min-height: clamp(38px, 2vw + 30px, 46px);
-    padding: .7em clamp(13px, 3.4vw - 1px, 28px);          /* wider as the screen grows */
-    font-size: clamp(12px, .9vw + 8.2px, 15px);
+    min-height: clamp(30px, 2vw + 24px, 46px);
+    padding: .7em clamp(10px, 3.4vw - 1px, 28px);
+    font-size: clamp(10.5px, .9vw + 8.2px, 15px);
   }
-
-  /* ----- after scrolling (compact) ----- */
-  header.is-compact .brand {
-    gap: clamp(8px, 1vw + 4px, 12px);
-  }
-
-  header.is-compact .brand-logo {
-    width: var(--logo-w-c);
-    height: calc(var(--logo-w-c) * 1.15);
-  }
-
-  header.is-compact .brand-name {
-    font-size: clamp(14px, 1.9vw + 12px, 22px);
-    letter-spacing: .04em;
-  }
-
-  header.is-compact .header-actions {
-    gap: clamp(5px, .5vw + 3px, 8px);
-  }
-
-  header.is-compact #loginBtn,
-  header.is-compact .header-register {
-    min-height: clamp(34px, 1.2vw + 29px, 40px);
-    padding: .65em clamp(11px, 2.8vw - 1px, 22px);
-    font-size: clamp(11px, .6vw + 9px, 13.5px);
-  }
-}
 
 /* =========================================================
-   5. PHONES (420px and below)
+   4. PHONES (420px and below)
    ========================================================= */
 @media (max-width: 420px) {
-  :root {
-    --header-offset: 100px;
-  }
-
-  header,
-  header.is-compact {
-    padding: 8px 12px;
-  }
-
-  header .brand,
-  header.is-compact .brand {
-    gap: 7px;
-  }
-
-  header .brand-logo,
-  header.is-compact .brand-logo {
-    width: 24px;
-    height: 28px;
-  }
-
-  header .brand-name,
-  header.is-compact .brand-name {
-    font-size: clamp(1px, 6vw, 18px);
-    letter-spacing: .02em;
-  }
-
-  header .header-actions {
-    gap: 5px;
-  }
-
-  header #loginBtn,
-  header.is-compact #loginBtn,
-  header .header-register,
-  header.is-compact .header-register {
-    min-height: 30px;
-    padding: 2px 12px;
-    font-size: 10.5px;
-  }
-
   header .links,
   header.is-compact .links {
     justify-content: space-around;
     gap: 0;
-    font-size: 12px;
   }
-}
+  header #loginBtn,
+  header .header-register {
+    min-height: clamp(30px, 2vw + 24px, 46px);
+    padding: 0px 9px;
+    font-size: clamp(10.5px, .8vw, 15px);
+  }
 
+}
 /* =========================================================
-   6. VERY SMALL PHONES (340px and below)
+   4b. VERY NARROW PHONES (350px and below)
+       Brand name stacks vertically and matches the logo height
    ========================================================= */
-@media (max-width: 340px) {
+@media (max-width: 350px) {
   header,
   header.is-compact {
-    column-gap: 5px;
-    padding-inline: 10px;
+    --stack-chars: 6.2;   /* approx. width of the longest word in "em" – raise if it ever overflows */
+    --logo-h: calc(var(--logo-w) * 1.5);   /* same formula the logo uses */
   }
 
-  header .brand,
-  header.is-compact .brand {
-    gap: 5px;
-  }
-
-  header .brand-logo,
-  header.is-compact .brand-logo {
-    width: 20px;
-    height: 24px;
-  }
-
+  /* Name block is exactly as tall as the logo */
   header .brand-name,
   header.is-compact .brand-name {
-    font-size: 13.9px;
-  }
-
-  header .header-actions {
-    gap: 3px;
+    height: var(--logo-h);
+    align-items: stretch;
   }
     header #loginBtn,
-  header.is-compact #loginBtn,
-  header .header-register,
-  header.is-compact .header-register {
-    min-height: 30px;
-    padding: 2px 10px;
-    font-size: 10.5px;
+  header .header-register {
+    min-height: clamp(30px, 2vw + 24px, 46px);
+    padding: 1px 15px;
+    font-size: clamp(10.5px, .8vw, 15px);
   }
-}
 
-/* 7. REDUCED MOTION */
-@media (prefers-reduced-motion: reduce) {
-  header,
-  header * {
-    transition: none !important;
+  /* Hide the one-line version */
+  header .brand-inline,
+  header.is-compact .brand-inline {
+    display: none;
+  }
+
+  /* Show the stacked version, filling the full logo height */
+  header .brand-stacked,
+  header.is-compact .brand-stacked {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;   /* top line aligns with logo top, bottom line with logo bottom */
+    gap: 0;
+    height: 100%;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    line-height: 1;
+
+    /* fallback without container queries */
+    font-size: clamp(10px, 4.5vw, 16px);
+    /* the smaller of: what fits the width, what fits two lines in the logo height */
+    font-size: min(calc(100cqw / var(--stack-chars)), calc(var(--logo-h) / 2));
   }
 }
